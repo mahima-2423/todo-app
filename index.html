@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Todo App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #6366f1, #22c55e);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: #0f172a;
+      padding: 30px;
+      border-radius: 15px;
+      width: 350px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+      color: white;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: none;
+    }
+
+    button {
+      padding: 10px;
+      margin: 5px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .add-btn {
+      background: #22c55e;
+      color: white;
+      width: 100%;
+    }
+
+    .filter-btn {
+      background: #334155;
+      color: white;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background: #1e293b;
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+    }
+
+    .completed {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .delete-btn {
+      background: red;
+      color: white;
+      padding: 5px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Todo App ✅</h1>
+
+  <input type="text" id="task" placeholder="Enter task">
+  <button class="add-btn" onclick="addTask()">Add Task</button>
+
+  <div>
+    <button class="filter-btn" onclick="filterTasks('all')">All</button>
+    <button class="filter-btn" onclick="filterTasks('completed')">Completed</button>
+  </div>
+
+  <ul id="list"></ul>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let filter = "all";
+
+function updateUI() {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+
+  tasks.forEach((task, index) => {
+    if (filter === "completed" && !task.done) return;
+
+    const li = document.createElement("li");
+
+    li.innerHTML = `
+      <span class="${task.done ? 'completed' : ''}" onclick="toggleTask(${index})">
+        ${task.text}
+      </span>
+      <button class="delete-btn" onclick="deleteTask(${index})">❌</button>
+    `;
+
+    list.appendChild(li);
+  });
+}
+
+function addTask() {
+  const input = document.getElementById("task");
+  if (input.value === "") return;
+
+  tasks.push({
+    text: input.value,
+    done: false
+  });
+
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+  input.value = "";
+  updateUI();
+}
+
+function toggleTask(index) {
+  tasks[index].done = !tasks[index].done;
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+  updateUI();
+}
+
+function deleteTask(index) {
+  tasks.splice(index, 1);
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+  updateUI();
+}
+
+function filterTasks(type) {
+  filter = type;
+  updateUI();
+}
+
+updateUI();
+</script>
+
+</body>
+</html>
